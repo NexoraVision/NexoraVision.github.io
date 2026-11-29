@@ -1,83 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MJ AI Academy</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIFELINE — Medical Study Library</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f3f7fb;--panel:#fff;--ink:#172033;--muted:#68758a;--blue:#1769aa;--teal:#12a6a0;--border:#e1e8f0;--shadow:0 8px 28px #1e3a5f0d}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#0d223b,#174c78);color:white;padding:25px clamp(18px,5vw,50px);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#18b5b0;display:grid;place-items:center;font-size:24px}.brand h1{margin:0;letter-spacing:3px;font-size:24px}.brand small{display:block;color:#b7d4e9;margin-top:3px}
+main{max-width:1150px;margin:auto;padding:25px 18px 60px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.search{flex:1;min-width:220px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:white;font-size:15px}
+button,select{border:0;border-radius:11px;padding:12px 15px;cursor:pointer;font-weight:650}button.primary{background:var(--blue);color:white}button.secondary{background:white;color:var(--ink);border:1px solid var(--border)}button:hover{filter:brightness(.96)}
+h2{margin:10px 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.book{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}.book:hover{transform:translateY(-2px)}.cover{height:105px;border-radius:13px;display:grid;place-items:center;font-size:44px;background:linear-gradient(135deg,#e0f2fe,#d1fae5);margin-bottom:14px}.book h3{margin:0 0 7px}.book p{color:var(--muted);margin:0;font-size:14px}.count{margin-top:14px;color:var(--blue);font-size:13px;font-weight:700}
+.hidden{display:none!important}.back{margin-bottom:18px}.bookhead{display:flex;gap:16px;align-items:center;background:white;padding:20px;border:1px solid var(--border);border-radius:18px;margin-bottom:20px}.bookhead .cover{width:95px;height:95px;margin:0;flex:none}.bookhead h2{margin:0 0 5px}.chapterlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.chapter{padding:17px;border-radius:16px;background:white;border:1px solid var(--border);cursor:pointer}.chapter h3{margin:0 0 8px}.chapter p{margin:0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:#e8eef5;color:#334155}.tab.active{background:#1769aa;color:white}.contentpanel{background:white;border:1px solid var(--border);border-radius:18px;padding:22px;min-height:180px}.contentpanel h3{margin-top:0}.field{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;margin:7px 0 12px}.textarea{min-height:140px;resize:vertical}.note{white-space:pre-wrap;line-height:1.6}.empty{color:var(--muted);padding:24px;text-align:center}
+dialog{border:0;border-radius:18px;padding:24px;width:min(520px,92vw);box-shadow:0 20px 70px #0003}dialog::backdrop{background:#10203388}dialog h2{margin-top:0}footer{color:var(--muted);text-align:center;margin-top:35px;font-size:13px}
+@media(max-width:600px){header{padding:20px}.bookhead{align-items:flex-start}.bookhead .cover{width:70px;height:70px;font-size:32px}.contentpanel{padding:16px}}
+</style>
+</head><body>
+<header><div class="brand"><div class="logo">✚</div><div><h1>LIFELINE</h1><small>Medical Learning Library</small></div></div><div id="langWrap"><select id="lang" aria-label="Language"><option value="en">English</option><option value="fa">فارسی</option><option value="fi">Suomi</option></select></div></header>
+<main>
+<section id="home"><div class="toolbar"><input id="search" class="search" placeholder="Search books, chapters, notes, vocabulary…"><button class="primary" onclick="openBookDialog()">＋ Add book</button></div><h2>My Library</h2><div id="bookgrid" class="grid"></div>
+<div class="toolbar" style="margin-top:25px"><button class="secondary" onclick="showMindMap()">🗺️ Mind Map</button><button class="secondary" onclick="showFlashcards()">🃏 Flashcards</button></div>
+<section id="toolsview" class="hidden"><div id="toolscontent"></div></section></section>
+<section id="bookview" class="hidden"><button class="secondary back" onclick="goHome()">← Library</button><div id="bookhead" class="bookhead"></div><div class="toolbar"><button class="primary" onclick="openChapterDialog()">＋ Add chapter</button><input id="chaptersearch" class="search" placeholder="Search chapters…"></div><div id="chaptergrid" class="chapterlist"></div></section>
+<section id="chapterview" class="hidden"><button class="secondary back" onclick="goBook()">← Chapters</button><div id="chaptertitle"></div><div class="tabs" id="tabs"></div><div class="contentpanel" id="panel"></div></section>
+<footer> LIFELINE · Your personal study library · Data stored in this browser</footer>
+</main>
+<dialog id="bookdialog"><h2>Add a book</h2><label>Book title</label><input class="field" id="bookname" placeholder="e.g. Hengitys"><label>Description / subject</label><input class="field" id="bookdesc" placeholder="e.g. Respiratory system"><label>Emoji / icon</label><input class="field" id="bookicon" value="📘"><button class="primary" onclick="saveBook()">Save book</button> <button class="secondary" onclick="bookdialog.close()">Cancel</button></dialog>
+<dialog id="chapterdialog"><h2>Add a chapter</h2><label>Chapter title</label><input class="field" id="chaptername" placeholder="e.g. Luku 1 — Anatomy"><label>Short description</label><input class="field" id="chapterdesc"><button class="primary" onclick="saveChapter()">Save chapter</button> <button class="secondary" onclick="chapterdialog.close()">Cancel</button></dialog>
+<script>
+const keys=['lesson','vocab','important','instructions','images','practice'];
+const labels={lesson:'Lesson / درس',vocab:'Vocabulary / لغات',important:'Important notes / نکات مهم',instructions:'Instructions / دستورالعمل',images:'Images / تصاویر',practice:'Practice / تمرین'};
+let data=JSON.parse(localStorage.getItem('lifeline_data')||'null')||[
+{id:'sample1',title:'Verenkierto',desc:'Heart and circulation',icon:'❤️',chapters:[{id:'c1',title:'Introduction to circulation',desc:'Basic concepts',content:{lesson:'Add your lesson text here…',vocab:'Finnish — فارسی — English',important:'Key points to remember',instructions:'Procedures and step-by-step guidance',images:'Paste image links or add image descriptions here',practice:'Add questions and answers here'}}]},
+{id:'sample2',title:'Hengitys',desc:'Respiratory system',icon:'🫁',chapters:[]},
+{id:'sample3',title:'Aivot',desc:'Brain and nervous system',icon:'🧠',chapters:[]}
+];
+let currentBook=null,currentChapter=null,currentTab='lesson';
+function persist(){localStorage.setItem('lifeline_data',JSON.stringify(data))}
 
-    <link rel="stylesheet" href="style.css">
+function showMindMap(){toolsview.classList.remove('hidden');toolscontent.innerHTML=`<h2>🗺️ Mind Map Builder</h2><p style="color:var(--muted)">Create a simple concept map for a book or topic. Add nodes and arrange the ideas in a text outline.</p><input id="maptitle" class="field" placeholder="Mind map topic"><textarea id="maptext" class="field textarea" placeholder="Main idea&#10; ├─ Concept 1&#10; ├─ Concept 2&#10; └─ Concept 3"></textarea><button class="primary" onclick="saveMindMap()">Save mind map</button><div id="mapsaved"></div><hr><h3>Saved maps</h3><div id="maplist"></div>`;renderMindMaps()}
+function saveMindMap(){let title=maptitle.value.trim(),content=maptext.value.trim();if(!title||!content)return alert('Add a topic and map content');let maps=JSON.parse(localStorage.getItem('lifeline_maps')||'[]');maps.unshift({title,content});localStorage.setItem('lifeline_maps',JSON.stringify(maps));maptitle.value='';maptext.value='';renderMindMaps()}
+function renderMindMaps(){let maps=JSON.parse(localStorage.getItem('lifeline_maps')||'[]');let el=document.getElementById('maplist');if(!el)return;el.innerHTML=maps.length?maps.map(m=>`<article class="chapter"><h3>${esc(m.title)}</h3><div class="note">${esc(m.content)}</div></article>`).join(''):'<p class="empty">No saved mind maps yet.</p>'}
+function showFlashcards(){toolsview.classList.remove('hidden');let cards=JSON.parse(localStorage.getItem('lifeline_cards')||'[]');toolscontent.innerHTML=`<h2>🃏 Flashcards</h2><p style="color:var(--muted)">Create cards for vocabulary and concepts. Tap a card to reveal its answer.</p><input id="fcfront" class="field" placeholder="Front / question / word"><textarea id="fcback" class="field" placeholder="Back / answer / translation"></textarea><button class="primary" onclick="addCard()">Add card</button><div id="deck" class="grid" style="margin-top:20px"></div>`;renderCards()}
+function addCard(){let front=fcfront.value.trim(),back=fcback.value.trim();if(!front||!back)return alert('Fill in both sides');let cards=JSON.parse(localStorage.getItem('lifeline_cards')||'[]');cards.push({front,back});localStorage.setItem('lifeline_cards',JSON.stringify(cards));fcfront.value='';fcback.value='';renderCards()}
+function renderCards(){let cards=JSON.parse(localStorage.getItem('lifeline_cards')||'[]'),el=document.getElementById('deck');if(!el)return;el.innerHTML=cards.length?cards.map((c,i)=>`<article class="book" onclick="flipCard(this,${i})"><h3>${esc(c.front)}</h3><p class="answer hidden">${esc(c.back)}</p><div class="count">Tap to reveal</div></article>`).join(''):'<p class="empty">No flashcards yet.</p>'}
+function flipCard(el,i){let p=el.querySelector('.answer');p.classList.toggle('hidden');}
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-</head>
-
-<body>
-
-<header>
-
-    <div class="logo">
-        MJ AI Academy
-    </div>
-
-    <nav>
-        <a href="#playlists">Playlists</a>
-    </nav>
-
-</header>
-
-<section class="hero">
-
-    <h1>Learn AI With Ready-To-Use Prompts</h1>
-
-    <p>
-        Discover powerful AI tutorials, compare AI models,
-        and copy ready-made prompts in seconds.
-    </p>
-
-    <a href="#playlists" class="btn">
-        Explore Playlist
-    </a>
-
-</section>
-
-<section id="playlists">
-
-    <h2>Playlists</h2>
-
-    <div class="cards">
-
-        <div class="card">
-
-            <div class="card-image">
-                <img src="ai-comparisons.jpg" alt="AI Comparisons Playlist">
-            </div>
-
-            <div class="card-content">
-
-                <h3>AI Comparisons</h3>
-
-                <p>
-                    Compare ChatGPT, Gemini, Claude, Grok, Copilot and other AI models with practical tutorials and ready-to-use prompts.
-                </p>
-
-                <a href="ai-comparisons.html" class="btn">
-                    Open Playlist
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<footer>
-
-    © 2026 MJ AI Academy
-
-</footer>
-
-<script src="script.js"></script>
-
-</body>
-</html>
+function renderBooks(query=''){let g=document.getElementById('bookgrid');g.innerHTML='';let filtered=data.filter(b=>(b.title+' '+b.desc+' '+JSON.stringify(b.chapters)).toLowerCase().includes(query.toLowerCase()));if(!filtered.length){g.innerHTML='<div class="empty">No books found. Add a book to get started.</div>';return}filtered.forEach(b=>{let el=document.createElement('article');el.className='book';el.innerHTML=`<div class="cover">${esc(b.icon||'📘')}</div><h3>${esc(b.title)}</h3><p>${esc(b.desc||'')}</p><div class="count">${b.chapters.length} chapter(s)</div>`;el.onclick=()=>openBook(b.id);g.appendChild(el)})}
+function openBook(id){currentBook=data.find(x=>x.id===id);document.getElementById('home').classList.add('hidden');document.getElementById('bookview').classList.remove('hidden');document.getElementById('chapterview').classList.add('hidden');renderBook()}
+function renderBook(){let h=document.getElementById('bookhead');h.innerHTML=`<div class="cover">${esc(currentBook.icon)}</div><div><h2>${esc(currentBook.title)}</h2><p>${esc(currentBook.desc||'')}</p></div>`;renderChapters()}
+function renderChapters(q=''){let g=document.getElementById('chaptergrid');g.innerHTML='';let cs=currentBook.chapters.filter(c=>(c.title+' '+c.desc+' '+JSON.stringify(c.content)).toLowerCase().includes(q.toLowerCase()));if(!cs.length){g.innerHTML='<div class="empty">No chapters yet. Add the first chapter.</div>';return}cs.forEach(c=>{let el=document.createElement('article');el.className='chapter';el.innerHTML=`<h3>📖 ${esc(c.title)}</h3><p>${esc(c.desc||'')}</p>`;el.onclick=()=>openChapter(c.id);g.appendChild(el)})}
+function openChapter(id){currentChapter=currentBook.chapters.find(c=>c.id===id);document.getElementById('bookview').classList.add('hidden');document.getElementById('chapterview').classList.remove('hidden');document.getElementById('chaptertitle').innerHTML=`<h2>${esc(currentChapter.title)}</h2><p style="color:var(--muted)">${esc(currentChapter.desc||'')}</p>`;renderTabs()}
+function renderTabs(){let t=document.getElementById('tabs');t.innerHTML='';keys.forEach(k=>{let b=document.createElement('button');b.className='tab'+(k===currentTab?' active':'');b.textContent=labels[k];b.onclick=()=>{currentTab=k;renderTabs()};t.appendChild(b)});renderPanel()}
+function renderPanel(){let p=document.getElementById('panel');let val=currentChapter.content[currentTab]||'';p.innerHTML=`<h3>${labels[currentTab]}</h3><textarea class="field textarea" id="contentedit" placeholder="Write or paste content here…">${esc(val)}</textarea><button class="primary" onclick="saveContent()">Save section</button>`}
+function saveContent(){currentChapter.content[currentTab]=document.getElementById('contentedit').value;persist();alert('Saved!')}
+function openBookDialog(){document.getElementById('bookdialog').showModal()}
+function saveBook(){let title=document.getElementById('bookname').value.trim();if(!title)return alert('Please enter a book title');data.push({id:crypto.randomUUID(),title,desc:document.getElementById('bookdesc').value,icon:document.getElementById('bookicon').value||'📘',chapters:[]});persist();bookdialog.close();bookname.value='';bookdesc.value='';renderBooks(search.value)}
+function openChapterDialog(){chapterdialog.showModal()}
+function saveChapter(){let title=chaptername.value.trim();if(!title)return alert('Please enter a chapter title');currentBook.chapters.push({id:crypto.randomUUID(),title,desc:chapterdesc.value,content:{}});persist();chapterdialog.close();chaptername.value='';chapterdesc.value='';renderChapters(chaptersearch.value)}
+function goHome(){home.classList.remove('hidden');bookview.classList.add('hidden');chapterview.classList.add('hidden')}
+function goBook(){bookview.classList.remove('hidden');chapterview.classList.add('hidden')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+search.addEventListener('input',()=>renderBooks(search.value));chaptersearch.addEventListener('input',()=>renderChapters(chaptersearch.value));renderBooks();
+</script></body></html>
